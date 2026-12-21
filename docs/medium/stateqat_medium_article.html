@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StateQAT — Medium Publishing Studio (Copy &amp; Paste HTML)</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #152033;
+    --edge: #334155;
+    --paper: #ffffff;
+    --ink: #1f2937;
+    --muted-ink: #64748b;
+    --green: #34d399;
+    --blue: #38bdf8;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    background: var(--bg);
+    color: #f8fafc;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 18, 32, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--edge);
+    padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .toolbar .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #064e3b; color: #6ee7b7; border: 1px solid var(--green); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; border: 1px solid var(--edge); background: var(--panel); color: #f8fafc;
+    padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; transition: 0.15s;
+  }
+  button.primary { background: #10b981; color: #052e16; border-color: #34d399; }
+  button:hover { transform: translateY(-1px); border-color: var(--blue); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 30;
+    background: #064e3b; color: #ecfdf5; border: 1px solid var(--green);
+    padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  .layout {
+    max-width: 1260px; margin: 22px auto; padding: 0 20px 60px;
+    display: grid; grid-template-columns: 330px 1fr; gap: 24px; align-items: start;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .sidebar {
+    position: sticky; top: 76px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; padding: 18px;
+    max-height: calc(100vh - 96px); overflow-y: auto;
+  }
+  .sidebar h3 { margin: 0 0 8px; font-size: 14px; color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-box {
+    background: #0f172a; border: 1px solid #263449; border-radius: 10px; padding: 11px 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.5;
+  }
+  .meta-box strong { color: var(--green); }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag { background: #1e293b; color: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; border: 1px solid #334155; }
+  .asset-item {
+    background: #0f172a; border: 1px solid #263449; border-radius: 10px; padding: 9px; margin-bottom: 10px;
+  }
+  .asset-item img { width: 100%; border-radius: 6px; display: block; margin-bottom: 6px; border: 1px solid #263449; }
+  .asset-item .fname { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, monospace; color: var(--green); word-break: break-all; }
+  .asset-item .cap { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+  .paper-shell {
+    background: var(--paper); color: var(--ink); border-radius: 14px; padding: 48px 56px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+  @media (max-width: 720px) { .paper-shell { padding: 28px 22px; } }
+  /* Clean Medium-like preview styling (only semantic tags get copied!) */
+  #medium-article { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 19px; line-height: 1.65; color: #1f2937; }
+  #medium-article h1 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 38px; line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 12px; color: #0f172a; }
+  #medium-article h2 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 26px; line-height: 1.3; margin: 38px 0 12px; color: #0f172a; }
+  #medium-article h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 20px; line-height: 1.35; margin: 26px 0 10px; color: #0f172a; }
+  #medium-article p { margin: 0 0 20px; }
+  #medium-article blockquote {
+    border-left: 4px solid #10b981; margin: 26px 0; padding: 6px 20px;
+    font-style: italic; font-size: 21px; color: #334155; background: #f8fafc;
+  }
+  #medium-article ul, #medium-article ol { margin: 0 0 22px; padding-left: 26px; }
+  #medium-article li { margin-bottom: 10px; }
+  #medium-article pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 8px;
+    overflow-x: auto; font-size: 14px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  #medium-article code {
+    background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px;
+    font-size: 0.84em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  #medium-article pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  #medium-article hr { border: none; border-top: 1px solid #cbd5e1; margin: 34px auto; width: 40%; }
+  #medium-article a { color: #059669; text-decoration: underline; }
+  .preview-fig { margin: 26px 0; }
+  .preview-fig img { width: 100%; border-radius: 8px; display: block; border: 1px solid #e2e8f0; }
+  .preview-fig figcaption {
+    text-align: center; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px; color: var(--muted-ink); margin-top: 8px; font-style: italic;
+  }
+  .tip {
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 24px; font-family: -apple-system, sans-serif; font-size: 13.5px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand">
+    <span>StateQAT — Medium Publishing Studio</span>
+    <span class="pill">Ready to Paste</span>
+  </div>
+  <div class="btns">
+    <button class="primary" onclick="copyForMedium()">Copy Article for Medium (Rich HTML)</button>
+    <button onclick="copyMarkdown()">Copy Markdown Fallback</button>
+    <button onclick="copyMeta()">Copy Title + Tags + SEO</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Story Metadata</h3>
+    <div class="meta-box">
+      <strong>Title:</strong> Stop Keeping Recurrent States in FP32: Building StateQAT for Hybrid LLMs<br />
+      <strong>Subtitle:</strong> How adapting just the recurrence gates shrinks Gated DeltaNet states down to 2.5–4.5 bits — and two hidden failure modes we discovered along the way.<br />
+      <strong>Est. Read Time:</strong> ~7 min<br />
+      <strong>SEO Description:</strong> Compress hybrid linear-attention LLM recurrent states up to 12.8× with zero extra runtime buffers using StateQAT. Includes Triton kernels, ablations, GitHub code, and an interactive Hugging Face Space.
+      <div class="tag-list">
+        <span class="tag">Machine Learning</span>
+        <span class="tag">Artificial Intelligence</span>
+        <span class="tag">Large Language Models</span>
+        <span class="tag">Deep Learning</span>
+        <span class="tag">Quantization</span>
+      </div>
+    </div>
+
+    <h3>Ordered Image &amp; GIF Upload Tray</h3>
+    <p style="font-size:11.5px;color:#94a3b8;margin-top:0">Medium strips inline CSS, SVG, and HTML tables. Drag these PNG/GIF files into the matching <code>[INSERT FIGURE]</code> marker in Medium:</p>
+
+    <div class="asset-item"><img src="../assets/hero_banner.png" alt="Hero" /><div class="fname">1. docs/assets/hero_banner.png</div><div class="cap">Cover image (top of story)</div></div>
+    <div class="asset-item"><img src="images/diagram_dual_bottleneck.png" alt="Dual Bottleneck" /><div class="fname">2. docs/medium/images/diagram_dual_bottleneck.png</div><div class="cap">Section 1: Dual memory bottleneck</div></div>
+    <div class="asset-item"><img src="images/diagram_stateqat_pipeline.png" alt="Pipeline" /><div class="fname">3. docs/medium/images/diagram_stateqat_pipeline.png</div><div class="cap">Section 2: Offline distillation → zero-buffer Triton</div></div>
+    <div class="asset-item"><img src="../assets/state_drift_race.gif" alt="Drift Race" /><div class="fname">4. docs/assets/state_drift_race.gif</div><div class="cap">Section 3: Animated L=64 drift race</div></div>
+    <div class="asset-item"><img src="images/diagram_failure_modes.png" alt="Failure Modes" /><div class="fname">5. docs/medium/images/diagram_failure_modes.png</div><div class="cap">Section 4: Two hidden failure modes</div></div>
+    <div class="asset-item"><img src="../assets/contraction_trap.gif" alt="Contraction Trap" /><div class="fname">6. docs/assets/contraction_trap.gif</div><div class="cap">Section 4: Contraction Trap animation</div></div>
+    <div class="asset-item"><img src="images/table_results_medium.png" alt="Results Table" /><div class="fname">7. docs/medium/images/table_results_medium.png</div><div class="cap">Section 5: Full benchmark table PNG</div></div>
+    <div class="asset-item"><img src="../assets/memory_accuracy_pareto.png" alt="Pareto" /><div class="fname">8. docs/assets/memory_accuracy_pareto.png</div><div class="cap">Section 5: Memory vs L=64 accuracy Pareto</div></div>
+    <div class="asset-item"><img src="../assets/memory_packing_demo.gif" alt="Packing Demo" /><div class="fname">9. docs/assets/memory_packing_demo.gif</div><div class="cap">Section 6: Live uint8 bit-packing carousel</div></div>
+    <div class="asset-item"><img src="../assets/memory_budget_scaling.png" alt="Scaling" /><div class="fname">10. docs/assets/memory_budget_scaling.png</div><div class="cap">Section 6: Qwen3.5-9B-like memory scaling</div></div>
+  </aside>
+
+  <main class="paper-shell">
+    <div class="tip">
+      <strong>Quick Medium Publish Flow:</strong> Click <strong>“Copy Article for Medium (Rich HTML)”</strong> above → open <a href="https://medium.com/new-story" target="_blank">medium.com/new-story</a> → press <code>Cmd+V</code> (<code>Ctrl+V</code>) → replace each <code>[INSERT FIGURE #]</code> line by dragging the matching PNG/GIF from the sidebar tray on the left. Zero broken tables, zero stripped SVGs!
+    </div>
+
+    <article id="medium-article">
+      <h1>Stop Keeping Recurrent States in FP32: Building StateQAT for Hybrid LLMs</h1>
+      <h3><em>How adapting just the recurrence gates shrinks Gated DeltaNet states down to 2.5–4.5 bits — and two hidden failure modes we discovered along the way.</em></h3>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 1 — docs/assets/hero_banner.png | Caption: StateQAT compresses Gated DeltaNet recurrent states down to 2.5–4.5 effective bits/element with zero extra runtime buffers.]">
+        <img src="../assets/hero_banner.png" alt="StateQAT Banner" />
+        <figcaption>StateQAT compresses Gated DeltaNet recurrent states down to 2.5–4.5 effective bits/element with zero extra runtime buffers.</figcaption>
+      </figure>
+
+      <p>Every major frontier architecture in late 2026 seems to be converging on the same trick: replace most full quadratic softmax attention layers with sub-quadratic linear attention or state-space recurrences. In 3:1 hybrid stacks like <strong>Qwen3.5</strong>, three out of every four layers are <strong>Gated DeltaNet</strong> blocks, while only one in four keeps classic Grouped-Query Attention.</p>
+
+      <p>That cuts KV-cache growth by 4× — but it quietly creates a <strong>second memory bottleneck</strong> that serving engines still struggle with.</p>
+
+      <blockquote>“Quantizing a hybrid model’s softmax KV cache to 4 bits is nearly free. Quantizing its recurrent state to 4 bits can break long-horizon memory — unless you rethink the recurrence itself.”</blockquote>
+
+      <p>In late 2026, most teams leave recurrent matrix states in <strong>FP32</strong> or bolt on runtime sidecar buffers like <em>Error Feedback</em> (adding an FP16 residual tensor on top of the 4-bit state, ballooning effective storage back up to <strong>20.5 bits/element</strong>) or <em>Low-Rank Bypass</em>. That eats directly into the exact VRAM and HBM bandwidth gains that made linear attention appealing in the first place.</p>
+
+      <p>So I built <strong><a href="https://github.com/Kiriti96-Ray/stateqat">StateQAT</a></strong>: an open-source research library, fused Triton kernel suite, benchmark harness, and interactive <a href="https://huggingface.co/spaces/Kiriti-Ray/stateqat-lab">Hugging Face Space</a> exploring a simpler question:</p>
+
+      <p><strong>What if we eliminate the sidecar buffer completely — and teach the recurrence gates themselves to live comfortably in 2, 3, or 4 bits?</strong></p>
+
+      <hr />
+
+      <h2>1. The Dual Memory Bottleneck in Hybrid LLMs</h2>
+
+      <p>In a standard Transformer, serving memory is simple: everything scales with sequence length <code>L</code> via the KV cache. In a 3:1 hybrid Gated DeltaNet model, you have to budget <strong>two fundamentally different tensors</strong> simultaneously:</p>
+
+      <ul>
+        <li><strong>Softmax KV Cache (25% of layers):</strong> Grows linearly as <code>O(B × L × H_kv × D)</code>. Each cached token is written once and never modified again.</li>
+        <li><strong>Recurrent State Matrix S<sub>t</sub> (75% of layers):</strong> Fixed-size per sequence as <code>O(B × H_v × K × V)</code> — but it is <strong>read, updated, and re-quantized at every single token step</strong>.</li>
+      </ul>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 2 — docs/medium/images/diagram_dual_bottleneck.png | Caption: A 3:1 hybrid block balances a growing KV cache (blue) against a fixed-size recurrent state that gets re-quantized at every token (green).]">
+        <img src="images/diagram_dual_bottleneck.png" alt="Dual Memory Bottleneck" />
+        <figcaption>A 3:1 hybrid block balances a growing KV cache (blue) against a fixed-size recurrent state that gets re-quantized at every token (green).</figcaption>
+      </figure>
+
+      <p>That step-wise re-quantization loop is the entire reason static weight-quantization intuition breaks down. A tiny rounding error on token <code>t</code> doesn’t just sit quietly — it gets multiplied by the decay gate, fed into the delta-rule residual <code>δ = v − Sᵀk</code>, written back into <code>S</code>, and re-quantized again on token <code>t+1</code>.</p>
+
+      <hr />
+
+      <h2>2. How StateQAT Works</h2>
+
+      <p>For each Gated DeltaNet head with L2-normalized query/key vectors <code>q<sub>t</sub>, k<sub>t</sub></code> and value <code>v<sub>t</sub></code>, the quantized recurrence runs:</p>
+
+      <pre><code>g_t    = -exp(A_log) * softplus(a_t + dt_bias)      # log decay (&lt;= 0)
+beta_t = sigmoid(b_t)                               # write rate in (0, 1)
+
+S_t = exp(g_t) * S_{t-1}
+delta = v_t - S_t^T @ k_t
+S_t = Q(S_t + beta_t * outer(k_t, delta))           # step-wise quantize
+o_t = S_t^T @ q_t</code></pre>
+
+      <p>Instead of fine-tuning the whole model or carrying an FP16 error-feedback buffer at decode time, <strong>StateQAT freezes embeddings, MLPs, RMSNorms, short convolutions, and full-attention layers</strong>, and adapts only:</p>
+
+      <ol>
+        <li>The recurrence gate projections: <code>a_proj</code>, <code>b_proj</code>, <code>A_log</code>, and <code>dt_bias</code> (under <strong>0.9%</strong> of model parameters in our controlled benchmark).</li>
+        <li>Optionally, mergeable <strong>rank-4 LoRA adapters</strong> on <code>q_proj, k_proj, v_proj, o_proj</code> — which fold cleanly back into the base weights before deployment with <strong>zero inference overhead</strong>.</li>
+      </ol>
+
+      <p>Crucially, naive next-token cross-entropy QAT isn’t enough. If you train only on the final token loss, the gates learn short-sequence shortcuts that break under longer contexts. Instead, StateQAT distills from a frozen FP32 teacher across <strong>logarithmically spaced timesteps</strong> inside the recurrence:</p>
+
+      <pre><code>L = λ₁ · KL(p_fp || p_q)
+  + λ₂ · mean ||S_q(t) - S_fp(t)||²_F / (||S_fp(t)||²_F + ε)
+  + λ₃ · mean (1 - cos(S_q(t), S_fp(t)))
+  + λ₄ · CE(logits_q, labels)</code></pre>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 3 — docs/medium/images/diagram_stateqat_pipeline.png | Caption: Stage 1 distills gate dynamics offline from a frozen FP32 teacher. Stage 2 merges LoRA and packs the state directly into a fused Triton CUDA kernel with zero sidecar buffers.]">
+        <img src="images/diagram_stateqat_pipeline.png" alt="StateQAT Pipeline" />
+        <figcaption>Stage 1 distills gate dynamics offline from a frozen FP32 teacher. Stage 2 merges LoRA and packs the state directly into a fused Triton CUDA kernel with zero sidecar buffers.</figcaption>
+      </figure>
+
+      <hr />
+
+      <h2>3. The Benchmark: Why Short Perplexity Lies</h2>
+
+      <p>Standard short-context perplexity is famously forgiving toward recurrent-state quantization. To actually break naive low-bit states, we designed a <strong>Multi-Query Associative Recall (MQAR) with Streaming Key Overwrites</strong> benchmark on a 4-layer Gated DeltaNet (<code>k_dim=16, v_dim=32</code> — aligned cleanly with MXFP4 block-32 and NVFP4 block-16 with zero padding waste).</p>
+
+      <p>Every sequence forces the matrix state to perform three operations simultaneously: write key-value pairs, <strong>selectively erase stale entries</strong> when keys are overwritten later in the stream, and survive long distractor gaps. We trained the FP32 teacher at length <code>L=28</code> (reaching <strong>98.4% recall / 97.2% overwrite recall</strong>) and evaluated both in-distribution (<code>L=28</code>) and on <strong>2.3× length extrapolation (<code>L=64</code>)</strong>.</p>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 4 — docs/assets/state_drift_race.gif | Caption: Live L=64 extrapolation drift race (log scale). INT2 RTN spikes past 300× relative error early on before settling at 1.84; INT2 StateQAT(g+L) flattens the trajectory and cuts final drift by 48.3%.]">
+        <img src="../assets/state_drift_race.gif" alt="State Drift Race GIF" />
+        <figcaption>Live L=64 extrapolation drift race (log scale). INT2 RTN spikes past 300× relative error early on before settling at 1.84; INT2 StateQAT(g+L) flattens the trajectory and cuts final drift by 48.3%.</figcaption>
+      </figure>
+
+      <hr />
+
+      <h2>4. Two Hidden Failure Modes We Discovered</h2>
+
+      <p>Half the value of running real ablations instead of trusting intuition is watching clean ideas blow up in front of your eyes. Two distinct failure modes jumped out immediately — and both come directly from <em>repeated step-wise re-quantization</em>:</p>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 5 — docs/medium/images/diagram_failure_modes.png | Caption: Two quantization tricks that behave innocently on static weights fail dramatically inside a gated recurrence.]">
+        <img src="images/diagram_failure_modes.png" alt="Two Failure Modes" />
+        <figcaption>Two quantization tricks that behave innocently on static weights fail dramatically inside a gated recurrence.</figcaption>
+      </figure>
+
+      <h3>Failure Mode #1: The Recurrent Contraction Trap</h3>
+      <p>In standard Learned Step-size Quantization (LSQ), letting a learnable clip multiplier dip slightly below <code>1.0</code> trims Gaussian tails and improves static MSE. When we enabled learnable <code>clip_scale</code> on INT4 recurrent states, every single head immediately learned <code>clip_scale ≈ 0.933</code>.</p>
+
+      <p>It looked fine at short horizons. Then we tested <code>L=64</code> extrapolation: accuracy collapsed from <strong>97.7% → 82.1%</strong> (<strong>+0.774 nats</strong> excess loss). Why? Because clipping a peak by 6.7% <em>at every single token</em> compounds exponentially: <code>0.933⁶⁴ ≈ 0.013</code>. Enforcing <strong>non-contractive exact-max scaling</strong> (<code>allow_contractive_clip=False</code>, clamping <code>clip_scale ≥ 1.0</code>) eliminated the collapse completely.</p>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 6 — docs/assets/contraction_trap.gif | Caption: Compounded peak survival across 64 requantization steps: non-contractive scaling keeps 100% of dynamic range while clip_scale ≈ 0.933 collapses to 1.3%.]">
+        <img src="../assets/contraction_trap.gif" alt="Contraction Trap GIF" />
+        <figcaption>Compounded peak survival across 64 requantization steps: non-contractive scaling keeps 100% of dynamic range while clip_scale ≈ 0.933 collapses to 1.3%.</figcaption>
+      </figure>
+
+      <h3>Failure Mode #2: Naive Post-Decay BDR Over-Erasure</h3>
+      <p><strong>Bounded Directional Rounding (BDR)</strong> nudges sub-LSB updates by up to one quantization step so tiny writes aren’t rounded away to zero. Sounds awesome — until you place it <em>after</em> exponential decay inside a gated recurrence.</p>
+
+      <p>Every distractor token multiplies stored entries by <code>exp(g) &lt; 1</code>, producing a tiny <strong>negative</strong> delta. Naive BDR interprets that tiny negative decay as an update that must be preserved, nudging entries downward with <code>floor()</code> over and over. On INT4, accuracy plummeted from <strong>98.0% → 77.9%</strong> at <code>L=28</code> and <strong>63.8%</strong> at <code>L=64</code>. Lesson: directional rounding in gated recurrences must guard <em>content writes only</em>, never exponential decay.</p>
+
+      <hr />
+
+      <h2>5. Full Results &amp; Pareto Frontier</h2>
+
+      <p>Every bit-width below is measured directly using real <code>uint8</code> bit-packing (<code>pack_state()</code>) — including FP16/E8M0 scales and any sidecar buffers required by ErrorFB or LRB:</p>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 7 — docs/medium/images/table_results_medium.png | Caption: Full measured benchmark on 4L Gated DeltaNet across 18 configurations. Green rows mark zero-buffer StateQAT; red rows highlight failure-mode ablations.]">
+        <img src="images/table_results_medium.png" alt="Full Results Table" />
+        <figcaption>Full measured benchmark on 4L Gated DeltaNet across 18 configurations. Green rows mark zero-buffer StateQAT; red rows highlight failure-mode ablations.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>INT4 StateQAT (4.50 eff. bits, 7.1× smaller than FP32):</strong> Reaches <strong>98.4%</strong> recall at <code>L=28</code> and <strong>97.8%</strong> at <code>L=64</code> (<strong>-0.002 excess NLL</strong> vs. FP32 teacher) — while consuming <strong>4.56× less state memory</strong> than <code>INT4 ErrorFB</code> (20.50 bits).</li>
+        <li><strong>INT3 StateQAT (3.50 eff. bits, 9.1× smaller):</strong> Lifts <code>L=64</code> extrapolation from <strong>95.2% → 96.5%</strong> and slashes excess NLL from <code>+0.095</code> down to <code>+0.036</code>.</li>
+        <li><strong>INT2 StateQAT (2.50 eff. bits, 12.8× smaller):</strong> Boosts <code>L=28</code> recall from <strong>92.6% → 95.2%</strong> (+2.6 pts), <code>L=64</code> from <strong>90.3% → 92.2%</strong> (+1.9 pts), and cuts final <code>L=64</code> Frobenius state drift by <strong>-48.3%</strong> (<code>1.8444 → 0.9529</code>).</li>
+        <li><strong>MXFP4 StateQAT (4.25 eff. bits, exact E8M0 block-32):</strong> Recovers <code>L=28</code> overwrite recall from <code>95.3% → 96.9%</code> and cuts <code>L=64</code> excess NLL by <strong>3×</strong> (<code>+0.042 → +0.014</code>).</li>
+      </ul>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 8 — docs/assets/memory_accuracy_pareto.png | Caption: Memory vs. L=64 extrapolation accuracy Pareto frontier (top-left is best). StateQAT pushes directly into the low-bit corner without sidecar buffers.]">
+        <img src="../assets/memory_accuracy_pareto.png" alt="Pareto Frontier" />
+        <figcaption>Memory vs. L=64 extrapolation accuracy Pareto frontier (top-left is best). StateQAT pushes directly into the low-bit corner without sidecar buffers.</figcaption>
+      </figure>
+
+      <hr />
+
+      <h2>6. Systems Engineering: Bit-Packing, Triton Kernels &amp; Memory Budgets</h2>
+
+      <p>Fake-quantization alone doesn’t save a single byte in production. StateQAT ships with real systems primitives built to close the loop from training to serving:</p>
+
+      <ul>
+        <li><strong>True <code>uint8</code> bit-packing:</strong> INT2 (4 values/byte), INT3 (8 values per 3 bytes — exact 3 bits/elem), INT4 (2 values/byte), INT8 (1/byte), and IEEE/OCP <strong>FP4 E2M1</strong> (<code>MXFP4</code> with uint8 biased E8M0 power-of-two exponents, and <code>NVFP4</code> block-16).</li>
+        <li><strong>Fused Triton CUDA decode kernels:</strong> Unpack a head’s <code>[K, V]</code> tile from HBM into SRAM, apply the gated delta rule in FP32 registers, compute readout <code>o<sub>t</sub></code>, requantize, and write packed bytes back in a single kernel launch — avoiding intermediate FP32 state materialization.</li>
+        <li><strong>Dual-Memory Budget Scheduler:</strong> Given a fixed VRAM cap, batch size, and target context length, it Pareto-solves the joint <code>(kv_bits, state_bits, mode)</code> split across Qwen3.5-class model specs.</li>
+      </ul>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 9 — docs/assets/memory_packing_demo.gif | Caption: Visual 32-bit state budget showing Data, Scale, and Sidecar bits per element alongside real measured L=64 extrapolation accuracy.]">
+        <img src="../assets/memory_packing_demo.gif" alt="Bit Packing Demo GIF" />
+        <figcaption>Visual 32-bit state budget showing Data, Scale, and Sidecar bits per element alongside real measured L=64 extrapolation accuracy.</figcaption>
+      </figure>
+
+      <figure class="preview-fig" data-marker="[INSERT FIGURE 10 — docs/assets/memory_budget_scaling.png | Caption: Projected memory scaling for a Qwen3.5-9B-like 32-layer 3:1 hybrid at batch=8. Removing FP16 ErrorFB cuts recurrent-state VRAM from 242 MiB down to 50 MiB (INT4) or 26 MiB (INT2).]">
+        <img src="../assets/memory_budget_scaling.png" alt="Memory Scaling" />
+        <figcaption>Projected memory scaling for a Qwen3.5-9B-like 32-layer 3:1 hybrid at batch=8. Removing FP16 ErrorFB cuts recurrent-state VRAM from 242 MiB down to 50 MiB (INT4) or 26 MiB (INT2).</figcaption>
+      </figure>
+
+      <hr />
+
+      <h2>7. Honest Scope &amp; What Comes Next</h2>
+
+      <p>To keep the research honest about what has and hasn’t been measured yet:</p>
+
+      <ul>
+        <li><strong>Verified locally (Apple M5 Max, CPU PyTorch 2.13):</strong> 14/14 unit tests, exact <code>uint8</code> pack/unpack round-trips across all formats (including odd non-multiple-of-group shapes), MQAR + key-overwrite training, <code>L=64</code> extrapolation ablations, and exact memory accounting.</li>
+        <li><strong>Ready for CUDA GPU scaling (not yet wall-clock benchmarked without CUDA):</strong> The fused Triton INT4/INT8 decode kernels include an automatic PyTorch fallback and a CUDA parity verifier (<code>verify_kernel_parity()</code>). Next milestones are adapting real <code>Qwen/Qwen3.5-0.8B / 4B / 9B</code> checkpoints on A100/H100/B200 GPUs and measuring <strong>RULER / LongBench (32K–128K)</strong>, <strong>WikiText-2 perplexity</strong>, and per-head mixed precision (keeping slow-decay retrieval heads at 4-bit and fast-decay local heads at 2-bit).</li>
+      </ul>
+
+      <hr />
+
+      <h2>Try It Yourself</h2>
+
+      <pre><code>git clone https://github.com/Kiriti96-Ray/stateqat.git
+cd stateqat
+pip install -e ".[dev,plots]"
+
+# Run unit tests (bit-packing, DeltaNet equivalence, scheduler, HF export)
+pytest -v
+
+# Reproduce the full ablation &amp; generate all plots + GIFs
+python scripts/run_experiment.py --pure-linear --threads 1
+python scripts/render_plots.py
+python scripts/render_gifs.py</code></pre>
+
+      <ul>
+        <li><strong>GitHub Code &amp; Kernels:</strong> <a href="https://github.com/Kiriti96-Ray/stateqat">github.com/Kiriti96-Ray/stateqat</a></li>
+        <li><strong>Hugging Face Checkpoint:</strong> <a href="https://huggingface.co/Kiriti-Ray/stateqat-minihybrid-int4">huggingface.co/Kiriti-Ray/stateqat-minihybrid-int4</a></li>
+        <li><strong>Interactive Web Lab (no GPU required):</strong> <a href="https://huggingface.co/spaces/Kiriti-Ray/stateqat-lab">huggingface.co/spaces/Kiriti-Ray/stateqat-lab</a></li>
+      </ul>
+
+      <p><em>If you’re benchmarking low-bit recurrent states on Qwen3.5, Mamba-2 hybrids, or Gated DeltaNet variants — especially with mixed-precision heads or Triton/CUDA kernels — open an issue or PR on GitHub!</em></p>
+    </article>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function buildCleanMediumHtml() {
+  const clone = document.getElementById("medium-article").cloneNode(true);
+  clone.querySelectorAll("figure.preview-fig").forEach(fig => {
+    const marker = fig.getAttribute("data-marker") || "[INSERT IMAGE]";
+    const p = document.createElement("p");
+    const em = document.createElement("em");
+    em.textContent = marker;
+    p.appendChild(em);
+    fig.replaceWith(p);
+  });
+  return clone.innerHTML.trim();
+}
+
+function buildPlainText() {
+  const clone = document.getElementById("medium-article").cloneNode(true);
+  clone.querySelectorAll("figure.preview-fig").forEach(fig => {
+    const marker = fig.getAttribute("data-marker") || "[INSERT IMAGE]";
+    const p = document.createElement("p");
+    p.textContent = "\n" + marker + "\n";
+    fig.replaceWith(p);
+  });
+  return clone.innerText.trim();
+}
+
+async function copyForMedium() {
+  const html = buildCleanMediumHtml();
+  const text = buildPlainText();
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" })
+        })
+      ]);
+      showToast("Copied Rich HTML! Paste into Medium with Cmd+V.");
+      return;
+    }
+  } catch (e) {}
+  // Reliable file:// fallback using hidden contenteditable container
+  const temp = document.createElement("div");
+  temp.contentEditable = "true";
+  temp.style.position = "fixed";
+  temp.style.left = "-9999px";
+  temp.innerHTML = html;
+  document.body.appendChild(temp);
+  const range = document.createRange();
+  range.selectNodeContents(temp);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.execCommand("copy");
+  sel.removeAllRanges();
+  temp.remove();
+  showToast("Copied formatted article! Paste into Medium.");
+}
+
+function copyMarkdown() {
+  const md = `# Stop Keeping Recurrent States in FP32: Building StateQAT for Hybrid LLMs
+
+*How adapting just the recurrence gates shrinks Gated DeltaNet states down to 2.5–4.5 bits — and two hidden failure modes we discovered along the way.*
+
+[INSERT FIGURE 1 — docs/assets/hero_banner.png]
+
+Every major frontier architecture in late 2026 seems to be converging on the same trick: replace most full quadratic softmax attention layers with sub-quadratic linear attention or state-space recurrences. In 3:1 hybrid stacks like **Qwen3.5**, three out of every four layers are **Gated DeltaNet** blocks, while only one in four keeps classic Grouped-Query Attention.
+
+> "Quantizing a hybrid model's softmax KV cache to 4 bits is nearly free. Quantizing its recurrent state to 4 bits can break long-horizon memory — unless you rethink the recurrence itself."
+
+Read & explore live:
+- GitHub: https://github.com/Kiriti96-Ray/stateqat
+- Hugging Face Model: https://huggingface.co/Kiriti-Ray/stateqat-minihybrid-int4
+- Interactive Space: https://huggingface.co/spaces/Kiriti-Ray/stateqat-lab
+
+## Key Results (4L Gated DeltaNet, MQAR + Streaming Overwrites)
+- **INT4 StateQAT(g+L)** (4.50 eff. bits, 4.56× smaller than ErrorFB): 98.4% L=28, 97.8% L=64 (-0.002 exNLL).
+- **INT3 StateQAT(g+L)** (3.50 eff. bits, 9.1× smaller): 95.2% → 96.5% L=64 (+0.095 → +0.036 exNLL).
+- **INT2 StateQAT(g+L)** (2.50 eff. bits, 12.8× smaller): 90.3% → 92.2% L=64 (-48.3% drift!).
+- **Contraction Trap:** clip_scale < 1.0 (~0.933) crashes INT4 L=64 from 97.7% → 82.1%.
+- **Naive Post-Decay BDR:** Crashes INT4 from 98.0% → 77.9% (L=28) and 63.8% (L=64).`;
+  navigator.clipboard.writeText(md).then(() => showToast("Copied Markdown summary!"));
+}
+
+function copyMeta() {
+  const meta = `Title: Stop Keeping Recurrent States in FP32: Building StateQAT for Hybrid LLMs
+Subtitle: How adapting just the recurrence gates shrinks Gated DeltaNet states down to 2.5–4.5 bits — and two hidden failure modes we discovered along the way.
+Tags: Machine Learning, Artificial Intelligence, Large Language Models, Deep Learning, Quantization
+SEO Description: Compress hybrid linear-attention LLM recurrent states up to 12.8× with zero extra runtime buffers using StateQAT. Includes Triton kernels, ablations, GitHub code, and an interactive Hugging Face Space.`;
+  navigator.clipboard.writeText(meta).then(() => showToast("Copied Title, Subtitle, Tags & SEO!"));
+}
+</script>
+</body>
+</html>
