@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import copy
 import math
-from typing import Iterable
+from collections.abc import Iterable
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from stateqat.config import StateQuantConfig
 from stateqat.models.gated_deltanet import GatedDeltaNetLayer

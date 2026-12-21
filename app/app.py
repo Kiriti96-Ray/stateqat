@@ -18,12 +18,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 import torch
 
 from stateqat.config import StateQuantConfig
-from stateqat.quantization import RecurrentStateQuantizer, pack_state, unpack_state
-from stateqat.scheduler import DualMemoryBudgetScheduler, MODEL_PRESETS
+from stateqat.quantization import pack_state, unpack_state
+from stateqat.scheduler import MODEL_PRESETS, DualMemoryBudgetScheduler
 
 _HERE = Path(__file__).resolve().parent
 _CANDIDATE_RESULTS = (

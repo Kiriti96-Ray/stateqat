@@ -2,9 +2,9 @@
 
 import ast
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 import torch
 
@@ -20,7 +20,7 @@ from stateqat.hf_integration import inspect_qwen35_config, save_stateqat_checkpo
 from stateqat.kernels.dispatch import estimate_decode_hbm_bytes, gated_delta_decode_step
 from stateqat.losses import StateQATLoss, log_spaced_indices
 from stateqat.models.hybrid import HybridLanguageModel
-from stateqat.scheduler import DualMemoryBudgetScheduler, MODEL_PRESETS
+from stateqat.scheduler import MODEL_PRESETS, DualMemoryBudgetScheduler
 
 
 class TestModelsAndSystems(unittest.TestCase):

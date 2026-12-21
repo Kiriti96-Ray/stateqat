@@ -16,8 +16,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 # Ensure matplotlib has a writable config dir in sandboxed environments
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib_stateqat")
@@ -30,7 +30,7 @@ from stateqat.config import HybridModelConfig, StateQuantConfig
 from stateqat.hf_integration import save_stateqat_checkpoint
 from stateqat.models.hybrid import HybridLanguageModel
 from stateqat.quantization import pack_state
-from stateqat.scheduler import DualMemoryBudgetScheduler, MODEL_PRESETS
+from stateqat.scheduler import MODEL_PRESETS, DualMemoryBudgetScheduler
 from stateqat.trainer import run_stateqat_adaptation
 
 

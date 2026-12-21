@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import math
-from typing import Sequence
+from collections.abc import Sequence
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 def log_spaced_indices(seq_len: int, num_points: int = 8) -> list[int]:
@@ -19,7 +19,7 @@ def log_spaced_indices(seq_len: int, num_points: int = 8) -> list[int]:
     pts = {0, seq_len - 1}
     for i in range(num_points):
         frac = i / max(num_points - 1, 1)
-        idx = int(round(math.exp(frac * math.log(seq_len)) - 1.0))
+        idx = round(math.exp(frac * math.log(seq_len)) - 1.0)
         pts.add(min(max(idx, 0), seq_len - 1))
     return sorted(pts)
 

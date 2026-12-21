@@ -13,11 +13,9 @@ followed by per-head RMSNorm and SwiGLU-style output gating ``silu(z_t)``.
 
 from __future__ import annotations
 
-import math
-
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from stateqat.config import HybridModelConfig, StateQuantConfig
 from stateqat.quantization import QuantCarryState, RecurrentStateQuantizer
@@ -182,9 +180,9 @@ class GatedDeltaNetLayer(nn.Module):
             delta = v_t - sk
             state = state + (beta_all[:, t] * k_t.unsqueeze(-1)) * delta.unsqueeze(-2)
 
-            if quant_every_step:
-                state, carry = self.state_quantizer(state, carry=carry)
-            elif quant_chunk_boundary and ((t + 1) % self.chunk_size == 0 or t == seq_len - 1):
+            if quant_every_step or (
+                quant_chunk_boundary and ((t + 1) % self.chunk_size == 0 or t == seq_len - 1)
+            ):
                 state, carry = self.state_quantizer(state, carry=carry)
 
             o_t = torch.matmul(q_t.unsqueeze(-2), state).squeeze(-2)  # [B, H, V]

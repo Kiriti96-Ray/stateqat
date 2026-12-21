@@ -7,11 +7,11 @@ from pathlib import Path
 from typing import Any
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from stateqat.config import StateQuantConfig
 from stateqat.models.hybrid import HybridLanguageModel
-from stateqat.quantization import QuantCarryState, RecurrentStateQuantizer
+from stateqat.quantization import RecurrentStateQuantizer
 
 
 def save_stateqat_checkpoint(

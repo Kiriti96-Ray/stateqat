@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import io
 import json
-import math
 import os
 from pathlib import Path
 
@@ -278,9 +277,9 @@ def render_memory_packing_gif(results: dict, out_path: Path) -> float:
         ax_l.set_title("State Bits / Element (out of 32-bit FP32)", color=TEXT, fontsize=11, fontweight="bold", pad=8)
 
         total_cells = 32
-        n_data = int(round(data_b))
+        n_data = round(data_b)
         n_scale = 1 if scale_b > 0 else 0
-        n_extra = int(round(extra_b))
+        n_extra = round(extra_b)
         # Draw 4 rows x 8 cols grid representing 32 bits
         for i in range(total_cells):
             r = 3 - (i // 8)

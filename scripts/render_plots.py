@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 
-from stateqat.scheduler import DualMemoryBudgetScheduler, MODEL_PRESETS
+from stateqat.scheduler import MODEL_PRESETS, DualMemoryBudgetScheduler
 
 
 def render_all(results_path: Path, assets_dir: Path) -> None:
