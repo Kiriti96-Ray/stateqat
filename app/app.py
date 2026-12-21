@@ -25,15 +25,19 @@ from stateqat.config import StateQuantConfig
 from stateqat.quantization import RecurrentStateQuantizer, pack_state, unpack_state
 from stateqat.scheduler import DualMemoryBudgetScheduler, MODEL_PRESETS
 
-RESULTS_PATH = Path(__file__).resolve().parents[1] / "outputs" / "experiment_results.json"
-FALLBACK_RESULTS_PATH = Path(__file__).resolve().parents[1] / "docs" / "assets" / "experiment_results.json"
+_HERE = Path(__file__).resolve().parent
+_CANDIDATE_RESULTS = (
+    _HERE / "docs" / "assets" / "experiment_results.json",
+    _HERE.parent / "outputs" / "experiment_results.json",
+    _HERE.parent / "docs" / "assets" / "experiment_results.json",
+)
 
 
-def _load_results() -> dict | None:
-    for path in (RESULTS_PATH, FALLBACK_RESULTS_PATH):
+def _load_results() -> tuple[dict | None, str]:
+    for path in _CANDIDATE_RESULTS:
         if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
-    return None
+            return json.loads(path.read_text(encoding="utf-8")), path.name
+    return None, "experiment_results.json"
 
 
 def _dark_style() -> None:
@@ -122,7 +126,7 @@ def explore_budget(preset_key: str, budget_gb: float, batch_size: int, ctx_k: in
 
 def render_experiment_panel():
     _dark_style()
-    data = _load_results()
+    data, results_name = _load_results()
     if data is None:
         return "Run `python scripts/run_experiment.py` to generate `outputs/experiment_results.json`.", None, []
 
@@ -164,7 +168,7 @@ def render_experiment_panel():
     ax.legend(facecolor="#0f172a", edgecolor="#475569", ncol=2, fontsize=8)
     plt.tight_layout()
     summary = (
-        f"Loaded measured run from `{RESULTS_PATH.name}` "
+        f"Loaded measured run from `{results_name}` "
         f"(device=`{data['device']}`, elapsed=`{data['elapsed_seconds']}s`)."
     )
     return summary, fig, table

@@ -474,7 +474,7 @@ def main() -> None:
             best_model,
             out_dir / "hf_checkpoint",
             eval_results=best_row,
-            repo_id="Kiriti96-Ray/stateqat-minihybrid-int4",
+            repo_id="Kiriti-Ray/stateqat-minihybrid-int4",
         )
 
     if not args.skip_plots:
